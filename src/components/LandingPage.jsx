@@ -1,684 +1,1236 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import "../fonts.css"; // Importing your custom font layout
 
+import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Document, Page, pdfjs } from "react-pdf";
 import {
   FiArrowRight,
-  FiCheck,
-  FiSun,
-  FiMoon,
-  FiUsers,
-  FiUser,
+  FiArrowUpRight,
+  FiExternalLink,
+  FiFileText,
+  FiMessageCircle,
   FiPhone,
-  FiVideo,
-  FiAward,
+  FiPlay,
+  FiSend,
+  FiX,
+  FiZoomIn,
+  FiZoomOut,
 } from "react-icons/fi";
-import { HiArrowUp } from 'react-icons/hi';
-import logo from "../assets/fata.svg";
-import landingImg from "../assets/landing.jpg"; // Imported landing image
 
-import {
-  FaTelegramPlane,
-  FaEnvelope,
-  FaWhatsapp,
-} from "react-icons/fa";
+import "react-pdf/dist/Page/AnnotationLayer.css";
+import "react-pdf/dist/Page/TextLayer.css";
 
-export default function LandingPage() {
-  const [year, setYear] = useState(new Date().getFullYear());
-  const [darkMode, setDarkMode] = useState(true);
-  const [lang, setLang] = useState("am"); // "en" for English, "am" for Amharic
+// ==========================================
+// PDF.JS WORKER
+// ==========================================
 
+pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+  "pdfjs-dist/build/pdf.worker.min.mjs",
+  import.meta.url
+).toString();
+
+// ==========================================
+// PROJECT ASSETS
+// ==========================================
+
+const BRAND_GUIDELINES_URL = "/projects/brand-guidelines.pdf";
+const WEBSITE_URL = "https://queenlycoffee.vercel.app";
+
+const BRAND_IMAGES = [
+  "/projects/branding/1.jpg",
+  "/projects/branding/2.jpg",
+  "/projects/branding/3.jpg",
+  "/projects/branding/4.jpg",
+];
+
+const SOCIAL_POSTS = [
+  "/projects/social/1.png",
+  "/projects/social/2.png",
+  "/projects/social/3.png",
+  "/projects/social/4.png",
+];
+
+const MOTION_VIDEOS = [
+  { src: "/projects/motion/2.mp4", title: "First sample" },
+  { src: "/projects/motion/1.mp4", title: "Second sample" },
+];
+
+const WEBSITE_MOCKUP = "/projects/website/1.png";
+
+const CONTACT = {
+  telegram: "https://t.me/wubese24",
+  whatsapp: "https://wa.me/251923394813",
+  phone: "tel:+251923394813",
+};
+
+// ==========================================
+// ANIMATION
+// ==========================================
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 22 },
+  visible: { opacity: 1, y: 0 },
+};
+
+const viewportSettings = {
+  once: true,
+  amount: 0.15,
+};
+
+// ==========================================
+// PROTECTION HELPERS
+// ==========================================
+
+function useModalScrollLock(isOpen) {
   useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
+    if (!isOpen) return;
 
-  const contactInfo = {
-    telegram: "https://t.me/jemari_creative",
-    email: "mailto:jemaricreativestudio@gmail.com",
-    whatsapp: "https://wa.me/251923394813",
-    phone: "tel:+251923394813",
-  };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-  const scrollToSection = (e, id) => {
-    e.preventDefault();
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({
-        behavior: "smooth",
-      });
-    }
-  };
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+}
 
-  // Content dictionary for both English and Amharic languages
-  const content = {
-    en: {
-      bonus: {
-        videoBadge: "Free Bonus Video Editing",
-      },
-      hero: {
-        title1: "Busy Schedule?",
-        title2: "Build Real Design Skills In Your Free Time.",
-        desc: "Jemari Creative helps busy students, employees, and freelancers access practical graphic design training that perfectly fits into their daily schedules.",
-        ctaStart: "Start Your Journey",
-      },
-      programs: {
-        badge: "PROGRAMS",
-        title: "Training Type",
-        pMentorship: "Private Training",
-        pMentorshipDesc: "A personalized 1-on-1 learning experience designed around your goals, pace, and preferred schedule.",
-        cCohorts: "Small Group Training",
-        cCohortsDesc: "A collaborative learning experience where learners study together through shared sessions, agreed schedules, and group accountability.",
-        privateFeatures: [
-          "Fully flexible scheduling",
-          "Learn at your own pace",
-          "Direct 1-on-1 mentor feedback",
-          "Structured practical assignments",
-          "Personal portfolio development",
-        ],
-        groupFeatures: [
-          "Shared agreed class schedules",
-          "Shared learning space or sessions",
-          "Collaborative group learning",
-          "Structured practical assignments",
-          "Personal portfolio development",
-        ],
-      },
-      curriculum: {
-        badge: "CURRICULUM",
-        title: "What You’ll Learn",
-        desc: "A practical step-by-step training program focused on helping you create professional work, build confidence, and prepare for freelance or client-based design projects.",
-        photoshopBadge: "Adobe Photoshop",
-        illustratorBadge: "Adobe Illustrator",
-        indesignBadge: "Adobe InDesign",
-        items: [
-          {
-            title: "Basic Concepts Of Graphic Design",
-            icon: "fundamentals",
-            desc: "Understand the core principles behind strong visual communication and learn how professional designers think before creating any design.",
-            lessonsTitle: "What You’ll Learn:",
-            lessons: ["Concepts of Graphic Design", "Elements of Graphic Design", "Principles of Graphic Design"],
-          },
-          {
-            title: "Raster Graphics Design - Adobe Photoshop ",
-            icon: "photoshop",
-            desc: "Learn professional photo editing and visual composition techniques used for social media, advertising, and digital marketing.",
-            lessonsTitle: "Projects Included:",
-            lessons: ["Poster Design", "Banner & Flyer Design", "Social Media Ads Design", "Thumbnail Design"],
-          },
-          {
-            title: "Vector Graphic Design - Adobe Illustrator",
-            icon: "illustrator",
-            desc: "Create scalable vector artwork and build professional brand identity systems for businesses and personal brands.",
-            lessonsTitle: "Projects Included:",
-            lessons: ["Logo Design Process", "Branding Identity System", "Business Card Design", "Visual Effects"],
-          },
-          {
-            title: "Multi-Page Layout Design - Adobe InDesign",
-            icon: "indesign",
-            desc: "Learn how to structure professional multi-page documents for print and digital publishing using modern layout systems.",
-            lessonsTitle: "Projects Included:",
-            lessons: ["Corporate Brochure Design", "Magazine Layout Design", "Professional ID Card Design"],
-          },
-          {
-            title: "Portfolio Development",
-            icon: "portfolio",
-            desc: "Bring everything together into a polished portfolio that showcases your creativity, technical skills, and readiness for freelance work or professional opportunities.",
-            lessonsTitle: "",
-            lessons: [],
-          },
-        ],
-      },
-      experience: {
-        badge: "EXPERIENCE",
-        title: "Reliable Skill Training",
-        desc: "For over 3 years, we have been providing graphic design skills training, focusing on practical projects and clear, step-by-step guidance",
-      },
-      contact: {
-        badge: "GET IN TOUCH",
-        title: "Begin Your Training",
-        desc: "Whether you prefer personal 1-on-1 mentorship or collaborative group sessions, message us on WhatsApp to ask questions or discuss your schedule.",
-        ctaWhatsapp: "Chat on WhatsApp",
-        call: "Call Us",
-        telegram: "Telegram",
-        email: "Email Us",
-      },
-    },
-    am: {
-      bonus: {
-        videoBadge: "ነጻ ተጨማሪ ቪዲዮ ኤዲቲንግ",
-      },
-      hero: {
-        title1: "ጊዜ አጥተዋል?",
-        title2: "በትርፍ ጊዜዎ የዲዛይን ክህሎት ይገንቡ!",
-        desc: "ጀማሪ ክርኤቲቭ በሥራ የተጠመዱ ተማሪዎችን፣ ሠራተኞችን እና ፍሪላንሰሮችን ከዕለት ተዕለት መርሃ ግብራቸው ጋር በሚስማማ መልኩ ተግባራዊ የግራፊክ ዲዛይን ሥልጠና እንዲያገኙ ያግዛል።",
-        ctaStart: "ጉዞዎን ይጀምሩ",
-      },
-      programs: {
-        badge: "አይነት",
-        title: "የስልጠና አይነት",
-        pMentorship: "የግል ሥልጠና (1-ለ-1)",
-        pMentorshipDesc: "ከእርስዎ ግቦች፣ ፍጥነት እና ከሚመርጡት የጊዜ ሰሌዳ ጋር ተጣጥሞ የተዘጋጀ ልዩ የ 1-ለ-1 ሥልጠና",
-        cCohorts: "የቡድን ሥልጠና",
-        cCohortsDesc: "ሰልጣኞች በጋራ ክፍለ-ጊዜዎች፣ በተስማሙበት የጊዜ ሰሌዳ እና በጋራ አብረው የሚሰለጥኑበት መንገድ",
-        privateFeatures: [
-          "ሙሉ በሙሉ ተለዋዋጭ የጊዜ ሰሌዳ",
-          "በራስዎ የመማር ፍጥነት መማር",
-          "ቀጥተኛ የ 1-ለ-1 ሥልጠና",
-          "የተዋቀሩ ተግባራዊ የሥራ ልምምዶች",
-          "የግል ፖርትፎሊዮ ማዳበር",
-        ],
-        groupFeatures: [
-          "በስምምነት የተያዙ የጋራ መርሃ ግብሮች",
-          "የጋራ የሥልጠና ቦታ ወይም ክፍለ-ጊዜዎች",
-          "የቡድን ሥልጠና",
-          "የተዋቀሩ ተግባራዊ የሥራ ልምምዶች",
-          "የግል ፖርትፎሊዮ ማዳበር",
-        ],
-      },
-      curriculum: {
-        badge: "የሥልጠና ፕሮግራም",
-        title: "የሚማሩት ዋና ዋና ነገሮች",
-        desc: "ሙያዊ ሥራዎችን ለመስራት፣ በራስ መተማመንን ለመገንባት እና ለፍሪላንስ ወይም ለደንበኛ ፕሮጀክቶች ሙሉ በሙሉ ዝግጁ የሚያደርግ በተግባር ላይ ያተኮረ የደረጃ በደረጃ ሥልጠና።",
-        photoshopBadge: "አዶቤ ፎቶሾፕ",
-        illustratorBadge: "አዶቤ ኢሉስትሬተር",
-        indesignBadge: "አዶቤ ኢንዲዛይን",
-        items: [
-          {
-            title: "የግራፊክ ዲዛይን መሰረታዊ ፅንሰ-ሀሳቦች",
-            icon: "fundamentals",
-            desc: "የጠንካራ የእይታ ኮሙኒኬሽን ዋና መርሆዎችን ይረዱ፤ እንዲሁም ፕሮፌሽናል ዲዛይነሮች ዲዛይን ከመጀመራቸው በፊት እንዴት እንደሚያስቡ ይማሩ።",
-            lessonsTitle: "የሚማሩት ዋና ዋና ነገሮች፦",
-            lessons: ["የግራፊክ ዲዛይን ፅንሰ-ሀሳቦች ", "የግራፊክ ዲዛይን ክፍሎች ", "የግራፊክ ዲዛይን መርሆዎች "],
-          },
-          {
-            title: "የራስተር ግራፊክስ ዲዛይን - አዶቤ ፎቶሾፕ ",
-            icon: "photoshop",
-            desc: "ለማህበራዊ ሚዲያ፣ ለማስታወቂያ እና ለዲጂታል ማርኬቲንግ የሚያገለግሉ ፕሮፌሽናል የፎቶ ኤዲቲንግ እና የእይታ ጥንቅር ቴክኒኮችን ይማሩ።",
-            lessonsTitle: "የሚካተቱ ፕሮጀክቶች፦",
-            lessons: ["የፖስተር ዲዛይን ", "የባነር እና የፍላየር ዲዛይን ", "የማህበራዊ ሚዲያ ማስታወቂያዎች ዲዛይን ", "የታምብኔል ዲዛይን "],
-          },
-          {
-            title: "የቬክተር ግራፊክስ ዲዛይን - አዶቤ ኢሉስትሬተር",
-            icon: "illustrator",
-            desc: "ጥራታቸውን የማይቀንሱ የቬክተር ሥራዎችን ይፍጠሩ፤ እንዲሁም ለድርጅቶች እና ለግል ብራንዶች የሚሆኑ ፕሮፌሽናል የብራንድ መለያዎችን ይገንቡ።",
-            lessonsTitle: "የሚካተቱ ፕሮጀክቶች፦",
-            lessons: ["የሎጎ ዲዛይን ሂደት ", "የብራንድ መለያ ሥርዓት ", "የቢዝনেস ካርድ ዲዛይን ", "ቪዥዋል ኢፌክትስ "],
-          },
-          {
-            title: "ባለብዙ-ገጽ አቀማመጥ ዲዛይን - አዶቤ ኢንዲዛይን",
-            icon: "indesign",
-            desc: "ዘመናዊ የሌአውት ሥርዓቶችን በመጠቀም ለህትመት እና ለዲጂታል እትሞች የሚሆኑ ፕሮፌሽናል ባለብዙ-ገጽ ሰነዶችን እንዴት ማዋቀር እንደሚችሉ ይማሩ።",
-            lessonsTitle: "የሚካተቱ ፕሮጀክቶች፦",
-            lessons: ["የድርጅት ብሮሹር ዲዛይን ", "የመጽሔት ሌአውት ዲዛይን ", "ፕሮፌሽናል የመታወቂያ ካርድ ዲዛይን "],
-          },
-          {
-            title: "የፖርትፎሊዮ ግንባታ",
-            icon: "portfolio",
-            desc: "የተማሩትን ክህሎቶች በሙሉ በማጣመር የፈጠራ ችሎታዎን፣ ቴክኒካዊ ብቃትዎን እና ለፍሪላንስ ሥራ ወይም ለፕሮፌሽናል ዕድሎች ያለዎትን ዝግጁነት የሚያሳይ ውብ ፖርትፎሊዮ ይገንቡ።",
-            lessonsTitle: "",
-            lessons: [],
-          },
-        ],
-      },
-      experience: {
-        badge: "የሥራ ልምድ",
-        title: "አስተማማኝ የክህሎት ሥልጠና",
-        desc: "ከ3 ዓመታት በላይ የዲዛይን ትምህርትን በተግባራዊ ፕሮጀክቶች እና ግልጽ በሆኑ እርምጃዎች ላይ በማድረግ በሥዕላዊ ዲዛይን ክህሎት ሥልጠና ሰጥተናል።",
-      },
-      contact: {
-        badge: "ያግኙን",
-        title: "ሥልጠናዎን ይጀምሩ",
-        desc: "የግል (1 ለ 1) ሥልጠና ወይም የቡድን ትምህርት ቢመርጡ፤ ስለ ፕሮግራምዎ ለመወያየት ወይም ጥያቄዎችን ለመጠየቅ በዋትስአፕ ያናግሩን።",
-        ctaWhatsapp: "በዋትስአፕ ያናግሩን",
-        call: "ይደውሉልን",
-        telegram: "ቴሌግራም",
-        email: "ኢሜይል ያድርጉልን",
-      },
-    },
-  };
+function usePreventSaveShortcuts(isOpen) {
+  useEffect(() => {
+    if (!isOpen) return;
 
-  const t = content[lang] || content["en"];
+    const preventContextMenu = (event) => {
+      event.preventDefault();
+    };
 
+    const preventSaveShortcuts = (event) => {
+      const key = event.key.toLowerCase();
+
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        ["s", "u", "p"].includes(key)
+      ) {
+        event.preventDefault();
+      }
+    };
+
+    document.addEventListener("contextmenu", preventContextMenu);
+    window.addEventListener("keydown", preventSaveShortcuts);
+
+    return () => {
+      document.removeEventListener("contextmenu", preventContextMenu);
+      window.removeEventListener("keydown", preventSaveShortcuts);
+    };
+  }, [isOpen]);
+}
+
+// ==========================================
+// BRAND NAME — NO LOGO ICON
+// ==========================================
+
+function BrandLogo({ light = false }) {
   return (
-    <div
-      className={`min-h-screen overflow-x-hidden antialiased transition-colors duration-300 ${darkMode ? "bg-[#070b14] text-slate-300" : "bg-slate-50 text-slate-700"
-        }`}
-      style={{
-        fontFamily: lang === "am" ? "'AmharicFont', sans-serif" : "'Poppins', sans-serif",
-      }}
+    <span
+      className={`text-base font-bold tracking-tight sm:text-lg ${
+        light ? "text-white" : "text-[#102b40]"
+      }`}
     >
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-          @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
-          html {
-            scroll-behavior: smooth;
-          }
-        `,
-        }}
-      />
+      Wub Portfolio
+    </span>
+  );
+}
 
-      {/* GLOBAL BACKGROUND ELEMENTS */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div
-          className={`absolute top-[-10%] left-1/2 -translate-x-1/2 w-[350px] sm:w-[550px] lg:w-[700px] h-[350px] sm:h-[550px] lg:h-[700px] rounded-full blur-[120px] opacity-20 ${darkMode ? "bg-amber-500" : "bg-amber-200"
-            }`}
-        />
-        <div
-          className={`absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:2.5rem_2.5rem] ${darkMode ? "opacity-30" : "opacity-10"
-            }`}
-        />
+// ==========================================
+// SECTION HEADING
+// ==========================================
+
+function SectionHeading({ eyebrow, title, description, light = false }) {
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      variants={fadeUp}
+      viewport={viewportSettings}
+      transition={{ duration: 0.5 }}
+      className="mb-9 flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
+    >
+      <div>
+        <p
+          className={`mb-3 text-[10px] font-bold uppercase tracking-[0.2em] ${
+            light ? "text-[#91ceff]" : "text-[#035aa1]"
+          }`}
+        >
+          {eyebrow}
+        </p>
+
+        <h2
+          className={`text-3xl font-bold leading-tight tracking-tight sm:text-4xl ${
+            light ? "text-white" : "text-[#102b40]"
+          }`}
+        >
+          {title}
+        </h2>
       </div>
 
-      {/* HEADER */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-xl ${darkMode
-            ? "bg-[#070b14]/80 border-slate-900"
-            : "bg-white/80 border-slate-200"
+      {description && (
+        <p
+          className={`max-w-md text-sm leading-7 ${
+            light ? "text-white/65" : "text-[#587084]"
           }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-3 sm:py-4 flex items-center justify-between">
+        >
+          {description}
+        </p>
+      )}
+    </motion.div>
+  );
+}
 
-          {/* LOGO */}
-          <a
-            href="#hero"
-            onClick={(e) => scrollToSection(e, "hero")}
-            className="flex items-center shrink-0"
-          >
-            <img
-              src={logo}
-              alt="Fata Kihlot Logo"
-              className="h-12 sm:h-14 md:h-16 lg:h-18 w-auto object-contain"
-            />
-          </a>
+// ==========================================
+// IMAGE CARD — NO CAPTION
+// ==========================================
 
-          {/* ACTION BUTTONS */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+function ImageCard({ src, alt, index, onClick, portrait = false }) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      onContextMenu={(event) => event.preventDefault()}
+      aria-label="Open image preview"
+      whileHover={{ y: -5 }}
+      whileTap={{ scale: 0.98 }}
+      className="group w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#035aa1] focus-visible:ring-offset-4"
+    >
+      <div className="overflow-hidden rounded-2xl border border-[#e1edf6] bg-white p-1.5 shadow-sm transition duration-300 group-hover:shadow-lg sm:rounded-3xl sm:p-2">
+        <div
+          className={`relative overflow-hidden rounded-xl bg-[#edf5fc] ${
+            portrait ? "aspect-[3/4]" : "aspect-square"
+          }`}
+        >
+          <img
+            src={src}
+            alt={alt}
+            loading="lazy"
+            draggable="false"
+            onContextMenu={(event) => event.preventDefault()}
+            className="h-full w-full select-none object-contain p-1 transition-transform duration-500 group-hover:scale-[1.04]"
+          />
 
-            {/* LANGUAGE TOGGLE */}
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setLang(lang === "en" ? "am" : "en")}
-              className={`px-2.5 sm:px-3 py-2 text-[11px] sm:text-xs font-bold rounded-md border transition-colors ${darkMode
-                  ? "border-slate-800 bg-slate-900 text-amber-400 hover:border-slate-700"
-                  : "border-slate-200 bg-white text-slate-900 hover:bg-slate-100"
-                }`}
-            >
-              {lang === "en" ? "አማ" : "EN"}
-            </motion.button>
-
-            {/* DARK MODE TOGGLE */}
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setDarkMode(!darkMode)}
-              className={`p-2 sm:p-2.5 rounded-xl border transition-colors ${darkMode
-                  ? "border-slate-800 bg-slate-900 text-slate-400"
-                  : "border-slate-200 bg-white text-slate-700"
-                }`}
-            >
-              {darkMode ? (
-                <FiSun size={16} className="sm:w-[18px] sm:h-[18px]" />
-              ) : (
-                <FiMoon size={16} className="sm:w-[18px] sm:h-[18px]" />
-              )}
-            </motion.button>
+          <div className="absolute inset-0 flex items-center justify-center bg-[#102b40]/0 transition group-hover:bg-[#102b40]/20">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#035aa1] opacity-0 shadow-lg transition group-hover:opacity-100">
+              <FiZoomIn size={19} />
+            </span>
           </div>
         </div>
-      </header>
+      </div>
+    </motion.button>
+  );
+}
 
-      {/* HERO SECTION */}
-      <section
-        id="hero"
-        className="relative z-10 min-h-screen flex items-center justify-center pt-24 px-4 sm:px-6 lg:px-12 overflow-hidden"
-      >
-        <div className="absolute inset-0 z-0">
-          <img
-            src={landingImg}
-            alt="Hero Background"
-            className="w-full h-full object-cover object-center"
-          />
-          <div
-            className={`absolute inset-0 transition-colors duration-300 ${darkMode
-                ? "bg-gradient-to-b from-[#070b14]/90 via-[#070b14]/85 to-[#070b14]"
-                : "bg-gradient-to-b from-white/95 via-white/85 to-slate-50"
-              }`}
-          />
-        </div>
+// ==========================================
+// IMAGE VIEWER — NO CAPTION OR TITLE
+// ==========================================
 
-        {/* Content Wrapper Animated with Framer Motion */}
+function ImageViewer({ viewer, onClose, onNavigate }) {
+  useModalScrollLock(Boolean(viewer));
+  usePreventSaveShortcuts(Boolean(viewer));
+
+  useEffect(() => {
+    if (!viewer) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowRight") onNavigate(1);
+      if (event.key === "ArrowLeft") onNavigate(-1);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [viewer, onClose, onNavigate]);
+
+  return (
+    <AnimatePresence>
+      {viewer && (
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center space-y-8 py-12"
+          key="image-viewer"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          onContextMenu={(event) => event.preventDefault()}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image preview"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#061522]/95 p-4 backdrop-blur-md"
         >
-          <div className="space-y-6">
-            <h1 className={`text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] ${darkMode ? "text-white" : "text-slate-950"}`}>
-              {t.hero.title1}
-              <span className="block mt-2 bg-gradient-to-r from-amber-500 to-orange-600 bg-clip-text text-transparent">
-                {t.hero.title2}
-              </span>
-            </h1>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close image viewer"
+            className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+          >
+            <FiX size={21} />
+          </button>
 
-            <p className={`max-w-2xl mx-auto text-base sm:text-lg lg:text-xl font-normal leading-relaxed ${darkMode ? "text-slate-300" : "text-slate-700"}`}>
-              {t.hero.desc}
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onNavigate(-1);
+            }}
+            aria-label="Previous image"
+            className="absolute left-2 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-[#035aa1] sm:left-6 sm:h-12 sm:w-12"
+          >
+            <FiArrowRight className="rotate-180" />
+          </button>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${viewer.group}-${viewer.index}`}
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              onClick={(event) => event.stopPropagation()}
+              onContextMenu={(event) => event.preventDefault()}
+              className="flex max-h-[88vh] max-w-[calc(100%-80px)] items-center justify-center rounded-2xl bg-white p-2 shadow-2xl sm:max-w-[calc(100%-150px)] sm:p-4"
+            >
+              <img
+                src={viewer.images[viewer.index].src}
+                alt=""
+                draggable="false"
+                onContextMenu={(event) => event.preventDefault()}
+                className="max-h-[82vh] max-w-full select-none rounded-lg object-contain"
+              />
+            </motion.div>
+          </AnimatePresence>
+
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onNavigate(1);
+            }}
+            aria-label="Next image"
+            className="absolute right-2 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-[#035aa1] sm:right-6 sm:h-12 sm:w-12"
+          >
+            <FiArrowRight />
+          </button>
+
+          <div className="absolute bottom-5 left-0 right-0 text-center">
+            <p className="text-[10px] text-white/50">
+              {viewer.index + 1} / {viewer.images.length}
             </p>
           </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
 
-          {t.bonus?.videoBadge && (
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.2 }}
-              className={`inline-flex items-center gap-2 px-3 py-1 sm:py-1.5 rounded-md text-[11px] sm:text-xs font-medium border transition-colors duration-300 ${darkMode
-                  ? "bg-orange-500/10 text-orange-400 border-orange-500/20"
-                  : "bg-orange-50 text-orange-700 border-orange-200"
-                }`}
-            >
-              <FiVideo className="animate-pulse flex-shrink-0 w-3 h-3 sm:w-3.5 sm:h-3.5" />
-              <span>{t.bonus.videoBadge}</span>
-            </motion.div>
-          )}
+// ==========================================
+// VIDEO CARD
+// ==========================================
 
-          <div className="flex flex-col sm:flex-row justify-center gap-4 w-full sm:w-auto pt-2">
-            <motion.a
-              whileHover={{ y: -3, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              href="#contact"
-              onClick={(e) => scrollToSection(e, "contact")}
-              className={`inline-flex items-center justify-center gap-3 px-8 py-4 rounded-md text-sm font-bold shadow-lg transition-all ${darkMode
-                  ? "bg-amber-500 text-black hover:bg-amber-400"
-                  : "bg-slate-900 text-white hover:bg-slate-800"
-                }`}
-            >
-              {t.hero.ctaStart}
-              <FiArrowRight />
-            </motion.a>
+function VideoCard({ video, index, onPlay }) {
+  return (
+    <motion.article
+      initial="hidden"
+      whileInView="visible"
+      variants={fadeUp}
+      viewport={viewportSettings}
+      transition={{ duration: 0.5, delay: index * 0.1 }}
+      className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06] p-3 sm:rounded-3xl sm:p-4"
+    >
+      <button
+        type="button"
+        onClick={onPlay}
+        onContextMenu={(event) => event.preventDefault()}
+        aria-label="Play motion design preview"
+        className="group relative block aspect-video w-full overflow-hidden rounded-xl bg-[#102b40]"
+      >
+        <video
+          muted
+          playsInline
+          preload="metadata"
+          controls={false}
+          disablePictureInPicture
+          controlsList="nodownload noplaybackrate"
+          draggable="false"
+          onContextMenu={(event) => event.preventDefault()}
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover opacity-75 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
+        >
+          <source src={video.src} type="video/mp4" />
+        </video>
+
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/40 bg-white/20 text-white backdrop-blur transition group-hover:scale-110 group-hover:bg-[#91ceff] group-hover:text-[#102b40]">
+            <FiPlay className="ml-1" size={23} />
+          </span>
+        </div>
+      </button>
+
+      <div className="px-1 pt-4">
+        <p className="text-sm font-bold text-white">{video.title}</p>
+        <p className="mt-1 text-xs text-white/50">Motion design</p>
+      </div>
+    </motion.article>
+  );
+}
+
+// ==========================================
+// VIDEO PLAYER
+// ==========================================
+
+function VideoPlayer({ video, onClose }) {
+  useModalScrollLock(Boolean(video));
+  usePreventSaveShortcuts(Boolean(video));
+
+  useEffect(() => {
+    if (!video) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [video, onClose]);
+
+  return (
+    <AnimatePresence>
+      {video && (
+        <motion.div
+          key="video-player"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          onContextMenu={(event) => event.preventDefault()}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Video player"
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-4 backdrop-blur-md"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            onContextMenu={(event) => event.preventDefault()}
+            className="w-full max-w-5xl overflow-hidden rounded-2xl border border-white/10 bg-[#102b40]"
+          >
+            <div className="flex items-center justify-between px-4 py-3 sm:px-6">
+              <p className="text-sm font-semibold text-white">
+                {video.title}
+              </p>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close video"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              >
+                <FiX />
+              </button>
+            </div>
+
+            <div className="bg-black p-2 sm:p-4">
+              <video
+                key={video.src}
+                autoPlay
+                controls
+                playsInline
+                preload="metadata"
+                disablePictureInPicture
+                controlsList="nodownload noplaybackrate"
+                draggable="false"
+                onContextMenu={(event) => event.preventDefault()}
+                className="max-h-[75vh] w-full rounded-lg object-contain"
+              >
+                <source src={video.src} type="video/mp4" />
+                Your browser does not support video.
+              </video>
+            </div>
           </div>
         </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+// ==========================================
+// SECURED-STYLE BRAND GUIDELINES PDF READER
+// React-PDF — NO NATIVE PDF TOOLBAR
+// ==========================================
+
+function PDFReader({ isOpen, onClose }) {
+  useModalScrollLock(isOpen);
+  usePreventSaveShortcuts(isOpen);
+
+  const [numPages, setNumPages] = useState(0);
+  const [scale, setScale] = useState(1);
+  const [pageWidth, setPageWidth] = useState(800);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  // Responsive PDF page width
+  useEffect(() => {
+    const updateWidth = () => {
+      const availableWidth = window.innerWidth - 48;
+      setPageWidth(Math.min(availableWidth, 850));
+    };
+
+    updateWidth();
+    window.addEventListener("resize", updateWidth);
+
+    return () => window.removeEventListener("resize", updateWidth);
+  }, []);
+
+  // Reset reader when opened
+  useEffect(() => {
+    if (isOpen) {
+      setNumPages(0);
+      setScale(1);
+      setLoading(true);
+      setError(false);
+    }
+  }, [isOpen]);
+
+  // Escape key closes reader
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  const handleLoadSuccess = ({ numPages: totalPages }) => {
+    setNumPages(totalPages);
+    setLoading(false);
+    setError(false);
+  };
+
+  const handleLoadError = () => {
+    setLoading(false);
+    setError(true);
+  };
+
+  const zoomIn = () => {
+    setScale((current) => Math.min(current + 0.15, 2));
+  };
+
+  const zoomOut = () => {
+    setScale((current) => Math.max(current - 0.15, 0.6));
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="pdf-reader"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          onContextMenu={(event) => event.preventDefault()}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Brand guidelines preview"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-[#061522]/95 p-2 backdrop-blur-md sm:p-5"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 15 }}
+            onClick={(event) => event.stopPropagation()}
+            onContextMenu={(event) => event.preventDefault()}
+            className="flex h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[#edf5fc] shadow-2xl"
+          >
+            {/* READER HEADER */}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#102b40] px-4 py-3 text-white sm:px-6">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#035aa1]">
+                  <FiFileText />
+                </span>
+
+                <div>
+                  <p className="text-sm font-bold">
+                    Read brand guidelines
+                  </p>
+                  <p className="text-[10px] text-white/60">
+                    Document preview
+                  </p>
+                </div>
+              </div>
+
+              {/* ZOOM AND CLOSE — NO DOWNLOAD OR PRINT BUTTONS */}
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={zoomOut}
+                  disabled={scale <= 0.6}
+                  aria-label="Zoom out"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  <FiZoomOut size={17} />
+                </button>
+
+                <span className="min-w-12 text-center text-xs font-semibold text-white/80">
+                  {Math.round(scale * 100)}%
+                </span>
+
+                <button
+                  type="button"
+                  onClick={zoomIn}
+                  disabled={scale >= 2}
+                  aria-label="Zoom in"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  <FiZoomIn size={17} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close guidelines"
+                  className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
+                >
+                  <FiX size={20} />
+                </button>
+              </div>
+            </div>
+
+            {/* DOCUMENT PAGES */}
+
+            <div
+              className="min-h-0 flex-1 overflow-auto bg-[#dce8f2] p-3 sm:p-6"
+              onContextMenu={(event) => event.preventDefault()}
+            >
+              {loading && !error && (
+                <div className="flex min-h-64 items-center justify-center">
+                  <div className="text-center">
+                    <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-[#035aa1]/20 border-t-[#035aa1]" />
+                    <p className="mt-4 text-sm font-medium text-[#587084]">
+                      Loading brand guidelines...
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {error && (
+                <div className="flex min-h-64 items-center justify-center">
+                  <div className="text-center">
+                    <FiFileText className="mx-auto text-4xl text-[#035aa1]" />
+                    <p className="mt-4 font-semibold text-[#102b40]">
+                      Unable to load the document
+                    </p>
+                    <p className="mt-2 text-sm text-[#587084]">
+                      Check that the PDF exists at:
+                    </p>
+                    <p className="mt-1 text-xs text-[#035aa1]">
+                      {BRAND_GUIDELINES_URL}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-col items-center gap-5">
+                <Document
+                  file={BRAND_GUIDELINES_URL}
+                  onLoadSuccess={handleLoadSuccess}
+                  onLoadError={handleLoadError}
+                  loading={null}
+                  error={null}
+                  className="flex flex-col items-center gap-5"
+                >
+                  {Array.from(
+                    { length: numPages },
+                    (_, index) => (
+                      <div
+                        key={`page_${index + 1}`}
+                        className="overflow-hidden bg-white shadow-lg"
+                        onContextMenu={(event) => event.preventDefault()}
+                      >
+                        <Page
+                          pageNumber={index + 1}
+                          width={pageWidth * scale}
+                          renderTextLayer={false}
+                          renderAnnotationLayer={false}
+                          devicePixelRatio={Math.min(
+                            window.devicePixelRatio || 1,
+                            2
+                          )}
+                          loading={
+                            <div className="flex h-96 w-full items-center justify-center bg-white">
+                              <span className="text-sm text-slate-400">
+                                Loading page...
+                              </span>
+                            </div>
+                          }
+                        />
+                      </div>
+                    )
+                  )}
+                </Document>
+              </div>
+            </div>
+
+            {/* SIMPLE FOOTER */}
+
+            <div className="bg-white px-4 py-3 text-center text-[10px] text-[#587084]">
+              {numPages > 0
+                ? `${numPages} ${numPages === 1 ? "page" : "pages"} · `
+                : ""}
+              Wubete Gobeze · Brand Guidelines
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+// ==========================================
+// MAIN LANDING PAGE
+// ==========================================
+
+export default function LandingPage() {
+  const [imageViewer, setImageViewer] = useState(null);
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const [activeVideo, setActiveVideo] = useState(null);
+
+  const brandGallery = BRAND_IMAGES.map((src, index) => ({
+    src,
+    alt: `Brand identity design ${index + 1}`,
+  }));
+
+  const socialGallery = SOCIAL_POSTS.map((src, index) => ({
+    src,
+    alt: `Social media design ${index + 1}`,
+  }));
+
+  const openGallery = (images, index, group) => {
+    setImageViewer({ images, index, group });
+  };
+
+  const navigateImage = (direction) => {
+    setImageViewer((current) => {
+      if (!current) return null;
+
+      const length = current.images.length;
+
+      return {
+        ...current,
+        index: (current.index + direction + length) % length,
+      };
+    });
+  };
+
+  const closeImageViewer = () => setImageViewer(null);
+  const closePDF = () => setPdfOpen(false);
+  const closeVideo = () => setActiveVideo(null);
+
+  return (
+    <main
+      className="min-h-screen overflow-hidden bg-white text-[#102b40] antialiased"
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      <style>{`
+        html {
+          scroll-behavior: smooth;
+        }
+
+        body {
+          margin: 0;
+        }
+
+        ::selection {
+          background: #91ceff;
+          color: #102b40;
+        }
+
+        img,
+        video {
+          -webkit-user-drag: none;
+          user-select: none;
+        }
+
+        .hero-grid {
+          background-image:
+            linear-gradient(rgba(3,90,161,.045) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(3,90,161,.045) 1px, transparent 1px);
+          background-size: 44px 44px;
+        }
+
+        .blue-glow {
+          background: radial-gradient(circle, rgba(145,206,255,.5), transparent 70%);
+          filter: blur(30px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          html {
+            scroll-behavior: auto;
+          }
+        }
+      `}</style>
+
+      {/* HEADER */}
+
+   
+<header className="sticky top-0 z-40 border-b border-[#e4edf5]/80 bg-white/90 backdrop-blur-xl">
+  <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-12">
+    {/* NAME / WORDMARK */}
+    <a
+      href="#home"
+      aria-label="Wubete Gobeze home"
+      className="group flex flex-col leading-none"
+    >
+      <span className="text-xl font-black tracking-[-0.06em] text-[#102b40] transition-colors group-hover:text-[#035aa1] sm:text-2xl">
+        Wub Porfolio<span className="text-[#035aa1]">.</span>
+      </span>
+      
+    </a>
+
+    {/* NAVIGATION */}
+    <div className="flex items-center gap-5 sm:gap-8">
+      <a
+        href="#work"
+        className="relative py-2 text-xs font-bold text-[#587084] transition-colors hover:text-[#035aa1] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:rounded-full after:bg-[#035aa1] after:transition-all hover:after:w-full sm:text-sm"
+      >
+        Work
+      </a>
+
+      <a
+        href="#about"
+        className="relative hidden py-2 text-xs font-bold text-[#587084] transition-colors hover:text-[#035aa1] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:rounded-full after:bg-[#035aa1] after:transition-all hover:after:w-full sm:block sm:text-sm"
+      >
+        About
+      </a>
+
+      <a
+        href="#contact"
+        className="group inline-flex items-center gap-2 rounded-full bg-[#035aa1] px-5 py-3 text-xs font-bold text-white shadow-md shadow-[#035aa1]/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#102b40] hover:shadow-lg hover:shadow-[#035aa1]/20 sm:px-6 sm:text-sm"
+      >
+        Let's Talk
+        <FiArrowUpRight className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      </a>
+    </div>
+  </nav>
+</header>
+
+
+      {/* HERO */}
+
+      <section
+        id="home"
+        className="relative isolate overflow-hidden bg-[#f2f8fd]"
+      >
+        <div className="hero-grid pointer-events-none absolute inset-0 opacity-80" />
+        <div className="blue-glow pointer-events-none absolute -right-40 top-0 h-[450px] w-[450px] rounded-full" />
+        <div className="blue-glow pointer-events-none absolute -bottom-40 -left-40 h-[400px] w-[400px] rounded-full" />
+
+        <div className="relative mx-auto grid min-h-[650px] max-w-7xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1.15fr_.85fr] lg:px-12">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={fadeUp}
+            transition={{ duration: 0.65, staggerChildren: 0.1 }}
+          >
+            <motion.p
+              variants={fadeUp}
+              className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#c9e1f4] bg-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#035aa1]"
+            >
+              <span className="h-2 w-2 rounded-full bg-[#035aa1]" />
+              Creative Designer & Digital Creator
+            </motion.p>
+
+            <motion.h1
+              variants={fadeUp}
+              className="text-6xl font-black leading-[0.92] tracking-[-0.065em] text-[#102b40] sm:text-7xl md:text-8xl lg:text-[6.5rem]"
+            >
+              Wubete
+              <br />
+              Gobeze<span className="text-[#035aa1]">.</span>
+            </motion.h1>
+
+            <motion.p
+              variants={fadeUp}
+              className="mt-7 max-w-xl text-lg font-semibold leading-8 text-[#174566] sm:text-xl"
+            >
+              I help businesses build distinctive brands and meaningful
+              digital experiences.
+            </motion.p>
+
+            <motion.p
+              variants={fadeUp}
+              className="mt-4 max-w-lg text-sm leading-7 text-[#587084] sm:text-base"
+            >
+              I create thoughtful visual identities, engaging social media
+              designs, motion graphics, and digital experiences that help
+              businesses communicate with confidence.
+            </motion.p>
+
+            <motion.div
+              variants={fadeUp}
+              className="mt-8 flex flex-wrap gap-3"
+            >
+              <a
+                href="#work"
+                className="inline-flex items-center gap-3 rounded-full bg-[#035aa1] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#035aa1]/15 transition hover:-translate-y-1 hover:bg-[#102b40]"
+              >
+                Explore my work
+                <FiArrowRight />
+              </a>
+
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 rounded-full border border-[#b9d8ee] bg-white px-6 py-3.5 text-sm font-bold text-[#174566] transition hover:-translate-y-1 hover:border-[#035aa1] hover:text-[#035aa1]"
+              >
+                Let's talk
+                <FiArrowUpRight />
+              </a>
+            </motion.div>
+          </motion.div>
+
+          {/* PURPOSE-FOCUSED HERO VISUAL */}
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, rotate: 2 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.7, delay: 0.15 }}
+            className="relative mx-auto aspect-[4/4.3] w-full max-w-[390px]"
+          >
+            <div className="absolute inset-3 rotate-[-5deg] rounded-[2rem] border border-[#c9e1f4] bg-white/60" />
+
+            <div className="absolute inset-0 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#91ceff] via-[#3488c6] to-[#035aa1] shadow-2xl shadow-[#035aa1]/20">
+              <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border border-white/30" />
+              <div className="absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-[#102b40]/20 blur-2xl" />
+
+              <div className="relative flex h-full flex-col justify-between p-7 text-white sm:p-9">
+                <div className="flex items-center justify-end">
+                  <span className="rounded-full border border-white/50 px-3 py-1 text-[9px] font-bold">
+                    CREATIVE STUDIO
+                  </span>
+                </div>
+
+                <div>
+                  <p className="text-5xl font-black leading-[0.86] tracking-[0.07em] sm:text-6xl">
+                    DESIGN
+                    <br />
+                    WITH
+                    <br />
+                    PURPOSE<span className="text-[#d8efff]">.</span>
+                  </p>
+
+                  <div className="mt-6 h-px bg-white/50" />
+
+                  <p className="mt-4 text-xs font-semibold text-white/90">
+                    Brand Identity · Motion Design · Digital Experiences
+                  </p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
       </section>
 
-      {/* PROGRAMS */}
-      <section id="programs" className="relative z-10 py-20 sm:py-24 px-4 sm:px-6 lg:px-12">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto space-y-4">
-            <span className="text-xs uppercase tracking-[0.3em] text-amber-500">{t.programs.badge}</span>
-            <h2 className={`text-3xl sm:text-5xl font-bold tracking-tight ${darkMode ? "text-white" : "text-slate-950"}`}>
-              {t.programs.title}
+      {/* WORK */}
+
+      <section
+        id="work"
+        className="scroll-mt-20 bg-white px-5 py-20 sm:px-8 lg:px-12"
+      >
+        <div className="mx-auto max-w-7xl">
+
+          {/* BRAND IDENTITY */}
+
+          <div className="mb-24">
+            <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#035aa1]">
+                  Branding
+                </p>
+                <h3 className="mt-2 text-2xl font-bold text-[#102b40] sm:text-3xl">
+                  Brand Design
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setPdfOpen(true)}
+                className="inline-flex items-center gap-2 rounded-full bg-[#035aa1] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#102b40]"
+              >
+                <FiFileText />
+                Read brand guidelines
+                <FiArrowUpRight />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
+              {brandGallery.map((image, index) => (
+                <ImageCard
+                  key={image.src}
+                  src={image.src}
+                  alt={image.alt}
+                  index={index}
+                  portrait
+                  onClick={() =>
+                    openGallery(brandGallery, index, "branding")
+                  }
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* SOCIAL MEDIA */}
+
+          <div className="mb-24">
+            <div className="mb-7">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#035aa1]">
+                Social media
+              </p>
+              <h3 className="mt-2 text-2xl font-bold text-[#102b40] sm:text-3xl">
+                Social Media Design
+              </h3>
+              <p className="mt-3 max-w-xl text-sm leading-7 text-[#587084]">
+                Engaging visual content designed to communicate clearly,
+                capture attention, and maintain brand consistency.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
+              {socialGallery.map((image, index) => (
+                <ImageCard
+                  key={image.src}
+                  src={image.src}
+                  alt={image.alt}
+                  index={index}
+                  onClick={() =>
+                    openGallery(socialGallery, index, "social")
+                  }
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* MOTION DESIGN */}
+
+          <div className="mb-24">
+            <div className="mb-7">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#035aa1]">
+                Motion
+              </p>
+              <h3 className="mt-2 text-2xl font-bold text-[#102b40] sm:text-3xl">
+                Motion Design
+              </h3>
+              <p className="mt-3 max-w-xl text-sm leading-7 text-[#587084]">
+                Bringing creative ideas and brand stories to life through
+                movement and visual storytelling.
+              </p>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-2">
+              {MOTION_VIDEOS.map((video, index) => (
+                <VideoCard
+                  key={video.src}
+                  video={video}
+                  index={index}
+                  onPlay={() => setActiveVideo(video)}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* WEBSITE DESIGN */}
+
+          <div>
+            <div className="mb-7">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#035aa1]">
+                Digital experience
+              </p>
+              <h3 className="mt-2 text-2xl font-bold text-[#102b40] sm:text-3xl">
+                Website Design
+              </h3>
+            </div>
+
+            <div className="grid items-center gap-8 overflow-hidden rounded-3xl border border-[#e1edf6] bg-[#f2f8fd] p-5 sm:p-8 md:grid-cols-[1.2fr_.8fr]">
+              <a
+                href={WEBSITE_URL}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Visit Queenly Coffee website"
+                className="group overflow-hidden rounded-2xl bg-white"
+              >
+                <img
+                  src={WEBSITE_MOCKUP}
+                  alt="Queenly Coffee website mockup"
+                  loading="lazy"
+                  draggable="false"
+                  onContextMenu={(event) => event.preventDefault()}
+                  className="w-full select-none object-contain transition duration-500 group-hover:scale-[1.03]"
+                />
+              </a>
+
+              <div className="py-2 md:py-5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#035aa1]">
+                  Featured website
+                </p>
+
+                <h4 className="mt-3 text-3xl font-bold text-[#102b40]">
+                  Queenly Coffee
+                </h4>
+
+                <p className="mt-4 text-sm leading-7 text-[#587084]">
+                  A digital experience created to bring the Queenly Coffee
+                  brand online through a clear and engaging website.
+                </p>
+
+                <a
+                  href={WEBSITE_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-7 inline-flex items-center gap-3 rounded-full bg-[#035aa1] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#102b40]"
+                >
+                  Visit live website
+                  <FiExternalLink />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ABOUT */}
+
+      <section
+        id="about"
+        className="scroll-mt-20 bg-[#f2f8fd] px-5 py-20 sm:px-8 lg:px-12"
+      >
+        <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-2 md:items-center">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#035aa1]">
+              About me
+            </p>
+
+            <h2 className="mt-3 text-3xl font-bold leading-tight text-[#102b40] sm:text-4xl">
+              Thoughtful design.
+              <br />
+              Meaningful results.
             </h2>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-6 mt-14">
-            {[
-              {
-                icon: <FiUser />,
-                title: t.programs.pMentorship,
-                desc: t.programs.pMentorshipDesc,
-                features: t.programs.privateFeatures,
-              },
-              {
-                icon: <FiUsers />,
-                title: t.programs.cCohorts,
-                desc: t.programs.cCohortsDesc,
-                features: t.programs.groupFeatures,
-              },
-            ].map((card, index) => (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -5, transition: { duration: 0.2 } }}
-                key={index}
-                className={`rounded-3xl border p-6 sm:p-8 space-y-6 transition-colors ${darkMode ? "bg-[#0d1321]/60 border-slate-900" : "bg-white border-slate-200"
-                  }`}
-              >
-                <div className="text-amber-500 text-2xl">{card.icon}</div>
-                <div>
-                  <h3 className={`text-xl sm:text-2xl font-bold ${darkMode ? "text-white" : "text-slate-950"}`}>
-                    {card.title}
-                  </h3>
-                  <p className={`mt-2 text-sm leading-relaxed ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-                    {card.desc}
-                  </p>
-                </div>
-                <ul className="space-y-3 text-sm">
-                  {card.features.map((item, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <FiCheck className="text-amber-500 mt-1 flex-shrink-0" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CURRICULUM SECTION */}
-      <section
-        id="curriculum"
-        className={`relative z-10 py-20 sm:py-28 px-4 sm:px-6 lg:px-12 border-y transition-colors duration-300 ${darkMode ? "border-slate-900 bg-[#070b14]" : "border-slate-200 bg-[#f8fafc]"
-          }`}
-      >
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left Column */}
-            <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
-              <div className="space-y-4">
-                <span className="text-xs font-regular uppercase tracking-[0.3em] text-amber-500 block">
-                  {t.curriculum.badge}
-                </span>
-                <h2 className={`text-3xl sm:text-4xl font-black tracking-tight leading-tight ${darkMode ? "text-white" : "text-slate-950"}`}>
-                  {t.curriculum.title}
-                </h2>
-                <p className={`text-sm leading-relaxed ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-                  {t.curriculum.desc}
-                </p>
-              </div>
-
-              <div className="pt-2 flex flex-col gap-3 max-w-xs">
-                <div className="inline-flex items-center gap-3 px-3 py-2 rounded-lg border text-xs bg-blue-500/5 text-blue-400 border-blue-500/20 w-full">
-                  <span className="flex h-5 w-5 items-center justify-center rounded text-[10px] font-mono font-black bg-blue-500 text-[#070b14] shrink-0">Ps</span>
-                  {t.curriculum.photoshopBadge}
-                </div>
-                <div className="inline-flex items-center gap-3 px-3 py-2 rounded-lg border text-xs bg-orange-500/5 text-orange-400 border-orange-500/20 w-full">
-                  <span className="flex h-5 w-5 items-center justify-center rounded text-[10px] font-mono font-black bg-orange-500 text-[#070b14] shrink-0">Ai</span>
-                  {t.curriculum.illustratorBadge}
-                </div>
-                <div className="inline-flex items-center gap-3 px-3 py-2 rounded-lg border text-xs bg-pink-500/5 text-pink-400 border-pink-500/20 w-full">
-                  <span className="flex h-5 w-5 items-center justify-center rounded text-[10px] font-mono font-black bg-pink-500 text-[#070b14] shrink-0">Id</span>
-                  {t.curriculum.indesignBadge}
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Clean Read-Only Modules */}
-            <div className="lg:col-span-8 space-y-4">
-              {t.curriculum.items.map((item, index) => {
-                const isFinalItem = index === t.curriculum.items.length - 1;
-                return (
-                  <motion.div
-                    initial={{ opacity: 0, x: 15 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, margin: "-40px" }}
-                    transition={{ duration: 0.4, delay: index * 0.05 }}
-                    key={index}
-                    className={`rounded-xl border transition-all duration-300 overflow-hidden ${isFinalItem
-                        ? "border-amber-500/30 bg-amber-500/[0.01]"
-                        : darkMode ? "bg-[#0c1220] border-slate-900/80" : "bg-white border-slate-200"
-                      }`}
-                  >
-                    <div className="w-full p-5 sm:p-6 flex flex-col gap-3">
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-4">
-                          <span className={`text-xs font-mono font-bold tracking-wider ${darkMode ? "text-amber-500" : "text-amber-600"}`}>
-                            0{index + 1}
-                          </span>
-                          <h3 className={`text-sm sm:text-base font-regular tracking-tight ${darkMode ? "text-white" : "text-slate-950"}`}>
-                            {item.title}
-                          </h3>
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                          <div className="hidden sm:flex gap-1.5">
-                            {item.title.includes("Photoshop") && (
-                              <span className="text-[9px] font-mono tracking-widest uppercase px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border-blue-500/20">PS</span>
-                            )}
-                            {item.title.includes("Illustrator") && (
-                              <span className="text-[9px] font-mono tracking-widest uppercase px-2 py-0.5 rounded bg-orange-500/10 text-orange-400 border-orange-500/20">AI</span>
-                            )}
-                            {item.title.includes("InDesign") && (
-                              <span className="text-[9px] font-mono tracking-widest uppercase px-2 py-0.5 rounded bg-pink-500/10 text-pink-400 border-pink-500/20">ID</span>
-                            )}
-                            {isFinalItem && (
-                              <span className="text-[9px] font-bold tracking-widest uppercase px-2 py-0.5 rounded bg-amber-500 text-black">Milestone</span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* EXPERIENCE */}
-      <section
-        id="experience"
-        className={`relative z-10 py-24 px-4 sm:px-6 lg:px-12 border-y transition-colors duration-300 ${darkMode ? "border-slate-900 bg-slate-950/20" : "border-slate-200 bg-white"
-          }`}
-      >
-        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-5 space-y-5 text-center lg:text-left flex flex-col items-center lg:items-start">
-            <div className={`p-3 rounded-xl border w-fit ${darkMode ? "bg-slate-900/50 border-slate-800 text-amber-400" : "bg-amber-50 border-amber-100 text-amber-600"
-              }`}>
-              <FiAward size={28} />
-            </div>
-
-            <div className="space-y-2">
-              <span className="block text-xs uppercase tracking-[0.3em] text-amber-500 font-semibold">
-                {t.experience.badge}
-              </span>
-              <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight ${darkMode ? "text-white" : "text-slate-950"}`}>
-                {t.experience.title}
-              </h2>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7">
-            <div className={`p-8 sm:p-10 rounded-2xl border flex flex-col sm:flex-row gap-6 sm:gap-8 items-start sm:items-center ${darkMode ? "bg-slate-900/30 border-slate-900" : "bg-slate-50/70 border-slate-100"
-              }`}>
-              <div className="flex-shrink-0">
-                <div className="text-4xl sm:text-5xl font-bold tracking-tight text-amber-500">
-                  3+
-                </div>
-                <div className={`text-xs uppercase tracking-wider font-medium mt-1 ${darkMode ? "text-slate-500" : "text-slate-400"}`}>
-                  Years Exp.
-                </div>
-              </div>
-
-              <div className={`hidden sm:block h-12 w-px ${darkMode ? "bg-slate-800" : "bg-slate-200"}`} />
-
-              <p className={`font-regular sm:text-lg ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
-                {t.experience.desc}
-              </p>
-            </div>
-          </div>
+          <p className="text-sm leading-8 text-[#587084] sm:text-base">
+            I'm Wubete Gobeze, a creative designer focused on helping
+            businesses express their ideas through strong visual identities
+            and digital experiences. My approach combines creativity,
+            clarity, and purpose to create design that connects with people
+            and gives brands a distinctive presence.
+          </p>
         </div>
       </section>
 
       {/* CONTACT */}
-      <section id="contact" className="relative z-10 py-20 sm:py-24 px-4 sm:px-6 lg:px-12">
-        <div className="max-w-4xl mx-auto text-center space-y-10">
-          <div className="space-y-4">
-            <span className="text-xs uppercase tracking-[0.3em] text-amber-500">{t.contact.badge}</span>
-            <h2 className={`text-3xl sm:text-5xl font-bold tracking-tight ${darkMode ? "text-white" : "text-slate-950"}`}>
-              {t.contact.title}
-            </h2>
-            <p className={`text-sm sm:text-base max-w-xl mx-auto leading-relaxed ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-              {t.contact.desc}
+
+      <section
+        id="contact"
+        className="scroll-mt-20 relative overflow-hidden bg-[#102b40] px-5 py-20 text-white sm:px-8 sm:py-24 lg:px-12"
+      >
+        <div className="blue-glow pointer-events-none absolute -right-40 -top-40 h-[480px] w-[480px] rounded-full opacity-60" />
+
+        <div className="relative mx-auto max-w-7xl">
+          <div className="max-w-3xl">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#91ceff]">
+              Let's work together
             </p>
-          </div>
 
-          <motion.a
-            whileHover={{ y: -3, scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            href={contactInfo.whatsapp}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-md bg-amber-500 text-black font-semibold hover:bg-amber-400 shadow-md transition-colors"
-          >
-            <FaWhatsapp className="text-xl" />
-            {t.contact.ctaWhatsapp}
-          </motion.a>
+            <h2 className="mt-5 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
+              Have a project in mind?
+              <br />
+              <span className="text-[#91ceff]">Let's create something.</span>
+            </h2>
 
-          <div className="grid grid-cols-3 gap-4">
-            {[
-              { href: contactInfo.phone, icon: <FiPhone className="text-2xl text-amber-500" />, label: t.contact.call },
-              { href: contactInfo.telegram, icon: <FaTelegramPlane className="text-2xl text-amber-500" />, label: t.contact.telegram },
-              { href: contactInfo.email, icon: <FaEnvelope className="text-2xl text-amber-500" />, label: t.contact.email }
-            ].map((link, idx) => (
-              <motion.a
-                key={idx}
-                whileHover={{ y: -4 }}
-                whileTap={{ scale: 0.97 }}
-                href={link.href}
-                className={`p-5 rounded-xl border flex flex-col items-center gap-2 transition-colors ${darkMode ? "bg-[#0d1321]/60 border-slate-900 hover:border-amber-500" : "bg-white border-slate-200 hover:border-amber-500"
-                  }`}
+            <p className="mt-5 max-w-lg text-sm leading-7 text-white/65 sm:text-base">
+              Whether you need a new brand identity, creative content, or
+              a digital experience, I'd love to hear about your project.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href={CONTACT.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#91ceff] px-5 py-3.5 text-xs font-bold text-[#102b40] transition hover:-translate-y-1 hover:bg-white sm:text-sm"
               >
-                {link.icon}
-                <span className="text-sm font-medium">{link.label}</span>
-              </motion.a>
-            ))}
+                <FiMessageCircle />
+                WhatsApp
+                <FiArrowUpRight />
+              </a>
+
+              <a
+                href={CONTACT.telegram}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3.5 text-xs font-bold text-white transition hover:-translate-y-1 hover:bg-white/10 sm:text-sm"
+              >
+                <FiSend />
+                Telegram
+                <FiArrowUpRight />
+              </a>
+
+              <a
+                href={CONTACT.phone}
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3.5 text-xs font-bold text-white transition hover:-translate-y-1 hover:bg-white/10 sm:text-sm"
+              >
+                <FiPhone />
+                Call me
+              </a>
+            </div>
           </div>
+
+          {/* FOOTER */}
+
+          <footer className="mt-20 flex flex-col gap-5 border-t border-white/15 pt-7 sm:flex-row sm:items-center sm:justify-between">
+            <a href="#home" aria-label="Back to top">
+              <BrandLogo light />
+            </a>
+
+            <p className="text-xs text-white/50">
+              Creative Designer · Digital Creator
+            </p>
+
+            <p className="text-sm text-white/50">
+              © {new Date().getFullYear()} Wub Portfolio
+            </p>
+          </footer>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className={`relative z-10 py-10 px-6 border-t text-xs transition-colors duration-300 ${darkMode ? "border-slate-800 bg-slate-950 text-slate-400" : "border-slate-200 bg-slate-50 text-slate-500"
-        }`}>
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 md:gap-4">
+      {/* INTERACTIVE MODALS */}
 
-          {/* Left: Logo Section */}
-          <div className="flex items-center md:w-1/3 w-full justify-center md:justify-start">
-            <img
-              src={logo}
-              alt="Jemari Creative logo"
-              className="h-7 w-auto opacity-85 hover:opacity-100 transition-opacity duration-200 select-none"
-            />
-          </div>
+      <ImageViewer
+        viewer={imageViewer}
+        onClose={closeImageViewer}
+        onNavigate={navigateImage}
+      />
 
-          {/* Center: Back to Top Button */}
-          <div className="flex items-center md:w-1/3 w-full justify-center order-first md:order-none">
-            <motion.button
-              whileHover={{ y: -3 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className={`group flex items-center gap-2 py-4 px-4 rounded-full border text-[11px] font-semibold tracking-wide uppercase transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${darkMode
-                  ? "border-slate-800 hover:border-slate-700 hover:text-slate-100 bg-slate-900 focus-visible:ring-slate-500 focus-visible:ring-offset-slate-950"
-                  : "border-slate-200 hover:border-slate-300 hover:text-slate-900 bg-white shadow-sm hover:shadow-md focus-visible:ring-slate-400 focus-visible:ring-offset-white"
-                }`}
-              aria-label="Scroll back to top"
-            >
+      <VideoPlayer
+        video={activeVideo}
+        onClose={closeVideo}
+      />
 
-              <HiArrowUp className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
-            </motion.button>
-          </div>
-
-          {/* Right: Copyright & Year */}
-          <div className="text-center md:text-right md:w-1/3 w-full tracking-wider text-[11px] opacity-75 font-medium">
-            © {year} Jemari Creative.
-          </div>
-
-        </div>
-      </footer>
-    </div>
+      <PDFReader
+        isOpen={pdfOpen}
+        onClose={closePDF}
+      />
+    </main>
   );
 }
